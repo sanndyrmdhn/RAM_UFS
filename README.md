@@ -1,41 +1,55 @@
+<div align="center">
+
 # RAM UFS Tweak
 
-A kernel-level performance script for rooted Android devices (Magisk). Runs automatically after boot and applies low-level optimizations across storage, memory, and the Java runtime — making your phone feel snappier, keep more apps alive in the background, and stutter less under load.
+**Kernel-Level Storage I/O, Memory & ART Runtime Optimization**
+
+<p>
+  <img src="https://img.shields.io/badge/Android-12%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 12+" />
+  <img src="https://img.shields.io/badge/Kernel-4.14%2B-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Kernel 4.14+" />
+  <img src="https://img.shields.io/badge/Magisk-26%2B-00AF9C?style=for-the-badge&logo=magisk&logoColor=white" alt="Magisk 26+" />
+  <img src="https://img.shields.io/badge/ZRAM-Recommended-4B8BBE?style=for-the-badge" alt="ZRAM Recommended" />
+</p>
+
+<p>
+  <a href="https://github.com/sanndyrmdhn/RAM_UFS/releases">
+    <img src="https://img.shields.io/github/v/release/sanndyrmdhn/RAM_UFS?style=flat-square&label=Latest%20Release&color=blue" alt="Latest Release" />
+  </a>
+  <a href="https://github.com/sanndyrmdhn/RAM_UFS/releases">
+    <img src="https://img.shields.io/github/downloads/sanndyrmdhn/RAM_UFS/total?style=flat-square&label=Downloads&color=success" alt="Downloads" />
+  </a>
+  <img src="https://img.shields.io/github/last-commit/sanndyrmdhn/RAM_UFS?style=flat-square&label=Last%20Update&color=informational" alt="Last Commit" />
+  <img src="https://img.shields.io/github/stars/sanndyrmdhn/RAM_UFS?style=flat-square&color=yellow" alt="Stars" />
+</p>
+
+</div>
 
 ---
 
-## What this module optimizes
+### What You Get After Installing
 
-### Storage I/O
-Switches the disk scheduler to `deadline`, which prioritizes read requests over writes. Read-ahead is bumped to 512 KB so the kernel prefetches more data per access. Redundant overhead like I/O statistics tracking and entropy generation are disabled, and the read expiry window is tightened to 250 ms for faster response times.
+This module runs automatically after boot to make daily multitasking feel snappier, keep more apps open in the background, and cut down micro-stutters caused by storage/RAM spikes:
 
-### Disk write behavior
-Instead of flushing dirty pages to disk constantly, the module extends the writeback interval to every 15 seconds, reducing write storms. Dirty page ratios are capped at 20% (foreground) and 5% (background), so large writes happen in a controlled, predictable way rather than all at once.
-
-### RAM & swap balance
-Swappiness is set to 30, telling the kernel to strongly prefer keeping data in RAM before touching ZRAM. VFS cache pressure is halved to 50, so filesystem metadata stays cached longer. Page cluster is set to 0 — the optimal setting for ZRAM-equipped devices since swap prefetching wastes CPU on compressed pages. A minimum of 64 MB is always kept free as a buffer.
-
-### Low Memory Killer (LMK)
-The LMK is tuned to be more patient before killing background apps. It only acts when thrashing crosses 50%, swap free drops below 10%, or PSI memory stall exceeds 50 ms — meaning apps survive longer during normal multitasking. When a kill is needed, it completes within 100 ms so the system recovers quickly.
-
-### Dalvik / ART heap
-The Java runtime heap starts at 16 MB per app (light on boot) and can grow up to 512 MB for heavy apps, with a 256 MB soft growth limit for typical usage. Garbage collection is tuned to trigger at 60% heap utilization and free between 4–16 MB per cycle, reducing GC pause frequency without letting memory bloat.
+| Benefit | What It Actually Does |
+| :--- | :--- |
+| **Faster App Loading & Snappier UI** | Switches the storage scheduler to `deadline` (prioritizing reads over writes), increases read-ahead to **512 KB**, disables unnecessary I/O stats/entropy overhead, and tightens read expiry to **250 ms**. |
+| **Smoother Storage Writes (Less Lag Spikes)** | Extends writeback intervals to **15 seconds** and caps dirty pages at **20%** (foreground) / **5%** (background) so large file writes don't freeze the system. |
+| **Better RAM Retention & ZRAM Efficiency** | Lowers swappiness to **30** (keeps data in real RAM longer), halves VFS cache pressure to **50**, sets page cluster to **0** (avoids wasted CPU on ZRAM prefetching), and reserves a **64 MB** free buffer. |
+| **Apps Stay Alive Longer (Tuned LMK)** | Low Memory Killer waits until thrashing crosses **50%**, free swap drops under **10%**, or PSI memory stall passes **50 ms** before killing background apps—and cleans up within **100 ms** when needed. |
+| **Fewer Garbage Collection Stutters** | Tunes the Dalvik/ART heap (**16 MB** start, **256 MB** soft limit, **512 MB** max) with GC triggering at **60%** utilization to free **4–16 MB** per cycle, reducing pause frequency without memory bloat. |
 
 ---
 
-## Compatibility
+### Compatibility & Installation
 
-- Android 10.0 or higher
-- Kernel version 4.14 or higher
-- Magisk 26 or higher
-- ZRAM enabled (recommended)
+- **Android:** 12.0+ | **Kernel:** 4.14+ | **Root:** Magisk 26+ *(untested on KernelSU / APatch)* | **ZRAM:** Enabled (recommended)
 
-## Download
+1. Download the latest ZIP from the [**Releases page**](https://github.com/sanndyrmdhn/RAM_UFS/releases).
+2. Flash the module in **Magisk Manager**.
+3. Reboot your device.
 
-- Download from the [release page](https://github.com/sanndyrmdhn/RAM_UFS/releases)
-- Download and flash the zip in magisk manager ( Not tested in KSU and APatch )
-- Reboot the device
+> [!NOTE]
+> Tested on Xiaomi/Redmi devices running **HyperOS**; may work on other ROMs with minor adjustments.
+```[cite: 1]
 
-
-## Notes
-- Tested on Xiaomi/Redmi devices running HyperOS; may work on other ROMs with minor adjustments
+---
